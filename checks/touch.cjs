@@ -65,7 +65,10 @@ const { chromium } = require('playwright'),
     console.log(
       'Touch search, DCT tabs, panel and orientation changes preserve edited sample, open formula and selected lab',
     )
-    await tap('header [data-a=reset]')
+    await tap('.brand svg')
+    assert(await ev(() => !S.ids.length && !Object.keys(S.overrides).length && $('#labs').hidden))
+    await p.reload()
+    assert(await ev(() => !S.ids.length && $('#case').hidden))
     await p.selectOption('#segmentPicker', 'ccd')
     for (let cell of [2, 1, 2]) {
       await tap('.cellTabs [data-a="cell:' + cell + '"]')
@@ -96,6 +99,10 @@ const { chromium } = require('playwright'),
     await tap('#trail [data-a=picker]')
     assert(await p.locator('#modal').isVisible())
     console.log('Short comparison table, synchronized cell tabs and pair picker passed', errors)
+    await p.keyboard.press('Escape')
+    await tap('.brand span')
+    assert(await ev(() => S.mode === 'explore' && !S.seg && $$('.view').length === 1))
+    console.log('Touch reset with the logo and with the title alone passed')
     assert.deepEqual(errors, [])
   } finally {
     await b.close()

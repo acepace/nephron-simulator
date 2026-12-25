@@ -129,8 +129,12 @@ header {
   gap: 8px;
   border-bottom: var(--divider);
 }
-h1 { font: inherit; }
+h1 { font: inherit; justify-self: start; min-width: 0; }
 .brand {
+  border: 0;
+  padding: 0;
+  min-height: var(--tap);
+  text-align: left;
   gap: 10px;
   font-size: clamp(16px, 1.65vw, 22px);
   line-height: 1.12;
@@ -813,17 +817,20 @@ input[aria-invalid="true"] { border-color: #ac422e; background: #fff3ec; }
 </head>
 <body>
   <header>
-    <div class="brand">
-      <svg width="42" height="44" viewBox="0 0 44 44" aria-hidden="true">
-        <rect width="44" height="44" rx="12" fill="#106d67"/>
-        <g fill="none" stroke="white" stroke-linecap="round" stroke-width="2.3">
-          <path d="M17 15c5 1 5-6 9-6s5 6 1 8l-4 2v12a4 4 0 0 1-8 0v-7c0-3 4-3 4-6s-3-4-5-4M34 15q-4-1-4 4v15M26 22l4 3"/>
-          <circle cx="12" cy="15" r="4.6"/>
-          <path d="M9 15q3 4 5-1l-3-2"/>
-        </g>
-      </svg>
-      <h1>Nephron Simulator<small>Pediatric nephrology</small></h1>
-    </div>
+    <h1>
+      <button type="button" class="brand" data-a="reset" title="Reset case and return to Explore"
+              aria-label="Nephron Simulator, Pediatric nephrology – Reset case and return to Explore">
+        <svg width="42" height="44" viewBox="0 0 44 44" aria-hidden="true">
+          <rect width="44" height="44" rx="12" fill="#106d67"/>
+          <g fill="none" stroke="white" stroke-linecap="round" stroke-width="2.3">
+            <path d="M17 15c5 1 5-6 9-6s5 6 1 8l-4 2v12a4 4 0 0 1-8 0v-7c0-3 4-3 4-6s-3-4-5-4M34 15q-4-1-4 4v15M26 22l4 3"/>
+            <circle cx="12" cy="15" r="4.6"/>
+            <path d="M9 15q3 4 5-1l-3-2"/>
+          </g>
+        </svg>
+        <span>Nephron Simulator<small>Pediatric nephrology</small></span>
+      </button>
+    </h1>
 
     <nav id="modes" class="tabs" aria-label="Study mode"></nav>
 
@@ -14610,7 +14617,7 @@ function help() {
       '</p>' +
       sub(
         'Explore',
-        'Select a segment or double-click to magnify. Drag to pan, scroll or pinch to zoom. Use + for transport ratios. On smaller screens, use the arrows to change rows or open the list for larger buttons. Press Enter or Space on a focused structure. Overview restores the full map.',
+        'Select a segment or double-click to magnify. Drag to pan, scroll or pinch to zoom. Use + for transport ratios. On smaller screens, use the arrows to change rows or open the list for larger buttons. Press Enter or Space on a focused structure. Overview restores the full map. Select the Nephron Simulator title to reset the case and return to Explore with the same age group.',
       ) +
       sub(
         'Build a case',
