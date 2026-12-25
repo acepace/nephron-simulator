@@ -14,6 +14,15 @@ require('./runner.cjs')(async ({ p, act, ev, save }) => {
   const text = (sel) => p.locator(sel).innerText()
   const info = (k) => text('#idx-' + k + ' + .reason')
   const lab = (scope, k) => text('#' + scope + ' tr[data-lab="' + k + '"] td:last-child')
+  const systemNames = ['RAAS & pressure', 'Mineral axis', 'Stone risk']
+  const checkSystem = async (index = -1) => {
+    assert.equal(await p.locator('#extra').isVisible(), index >= 0)
+    if (index >= 0) assert.equal(await text('#extraTitle'), systemNames[index])
+    assert.deepEqual(
+      await ev(() => $$('footer button').map((b) => b.getAttribute('aria-expanded'))),
+      systemNames.map((_, i) => String(i === index)),
+    )
+  }
   const checkControls = async () => {
     assert.deepEqual(
       await ev(() =>
@@ -51,13 +60,28 @@ require('./runner.cjs')(async ({ p, act, ev, save }) => {
   assert.equal((await locations()).anchors.length, 5)
   for (let i = 0; i < 3; i++) {
     await act('system:' + i, 'footer')
+    await act('system:' + i, 'footer')
+    await checkSystem()
+    await act('system:' + i, 'footer')
+    await checkSystem(i)
     await act('tab:indices', '#labs')
     await act('tab:results', '#labs')
   }
+  await p.keyboard.press('Escape')
+  await checkSystem()
+  const stones = p.locator('footer [data-a="system:2"]')
+  await stones.press('Enter')
+  await checkSystem(2)
+  await p.keyboard.press('Space')
+  await checkSystem()
+  await act('system:0', 'footer')
+  await act('close', '#extra')
+  await checkSystem()
   await act('system:0', 'footer')
   await openInputs()
   await field('ald', 1)
   await field('ren', 0.1)
+  await checkSystem(0)
   assert.equal(await lab('extra', 'ald'), '1 ng/dL')
   assert.equal(await lab('extra', 'ren'), '0.1 ng/mL/h')
   assert.match(await info('arr'), /Both suppressed/)
@@ -67,7 +91,9 @@ require('./runner.cjs')(async ({ p, act, ev, save }) => {
   assert.equal(await lab('extra', 'ren'), 'Unavailable')
   assert.match(await text('#idx-arr'), /Unavailable/)
   await checkControls()
+  await act('system:0', 'footer')
   await field('ren', 0.1)
+  await checkSystem()
   await act('system:1', 'footer')
   await field('ca', 11.2)
   await field('p', 7.8)
@@ -149,9 +175,13 @@ require('./runner.cjs')(async ({ p, act, ev, save }) => {
   await act('compare')
   for (let i = 0; i < 3; i++) {
     await act('system:' + i, 'footer')
+    await checkSystem(i)
     await checkControls()
     assert.match(await text('#extra'), /Bartter/)
     assert.match(await text('#extra'), /Gitelman/)
+    await act('system:' + i, 'footer')
+    await checkSystem()
+    assert(await p.locator('#labs').isVisible())
   }
   await act('reset')
   await act('stones', '#rail')

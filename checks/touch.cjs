@@ -65,6 +65,15 @@ const { chromium } = require('playwright'),
     console.log(
       'Touch search, DCT tabs, panel and orientation changes preserve edited sample, open formula and selected lab',
     )
+    await tap('footer [data-a="system:1"]')
+    assert.equal(await p.innerText('#extraTitle'), 'Mineral axis')
+    await tap('footer [data-a="system:2"]')
+    assert.equal(await p.innerText('#extraTitle'), 'Stone risk')
+    await tap('footer [data-a="system:2"]')
+    assert(await p.locator('#extra').isHidden())
+    assert(await p.locator('#labs').isVisible())
+    await verify()
+    console.log('Touch switching and closing footer panels preserves the edited lab')
     await tap('.brand svg')
     assert(await ev(() => !S.ids.length && !Object.keys(S.overrides).length && $('#labs').hidden))
     await p.reload()

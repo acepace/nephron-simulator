@@ -79,7 +79,7 @@ button:disabled { opacity: 0.55; cursor: default; }
   button:hover, summary:hover { color: var(--green); background-color: var(--fog); }
 }
 :focus-visible { outline: 3px solid #17877f; outline-offset: 1px; }
-button.on { color: var(--green); background: var(--mint); }
+button.on, footer button[aria-expanded="true"] { color: var(--green); background: var(--mint); }
 button.primary { background: var(--green); color: white; border-color: transparent; }
 button.primary:hover { background: #08524d; }
 .clear {
@@ -390,6 +390,7 @@ footer button:last-child .ico { background: #fff1de; color: #995f21; }
 footer button span:not(.ico) { min-width: 0; overflow-wrap: anywhere; }
 footer small { display: block; font-weight: 400; margin-top: 3px; }
 footer button > svg { margin-left: auto; width: 15px; color: var(--dim); }
+footer button[aria-expanded="true"] > svg { transform: rotate(180deg); }
 
 /* Docked panels, drawer and dialog */
 #drawer, .card {
@@ -7855,6 +7856,7 @@ function closePanel(button) {
   const surface = button.closest('.card, dialog, aside')
   if (surface === $('#modal')) return surface.close()
   if (surface === $('#drawer')) return drawer('')
+  if (surface === $('#extra')) return closeSystem()
   surface.hidden = true
   refresh()
 }
@@ -8387,7 +8389,7 @@ function exposureRefresh() {
   showCase(false, snapshot)
   showLabs(false, snapshot)
   refresh(snapshot)
-  if (!$('#extra').hidden) system(S.system, snapshot)
+  if (S.system >= 0) system(S.system, snapshot)
 }
 // Combine independent causes without treating a neutral or uncertain example
 // as a competing hydrogen ion flux.
@@ -8884,11 +8886,30 @@ function foot(risk) {
         'system:' + n,
         `<span class="ico">${ico(icon)}</span><span>${esc(label)}<small>${detail}</small></span>` + ico('up'),
         '',
-        { title: viewingMap ? 'View alternative causes' : systemKey },
+        viewingMap ? { title: 'View alternative causes' } : { title: systemKey, 'aria-controls': 'extra' },
       )
     })
     .join('')
   renderHTML($('footer'), html)
+  syncSystemButtons()
+}
+function syncSystemButtons() {
+  const active = 'system:' + S.system
+  for (const button of $$('footer [aria-controls="extra"]')) {
+    const expanded = String(button.dataset.a === active)
+    if (button.getAttribute('aria-expanded') !== expanded) button.setAttribute('aria-expanded', expanded)
+  }
+}
+function closeSystem() {
+  if (S.system < 0) return
+  S.system = -1
+  $('#extra').hidden = true
+  syncSystemButtons()
+}
+// Only a user activation toggles the panel. Data updates refresh its contents.
+function toggleSystem(n) {
+  if (S.system === n) closeSystem()
+  else system(n)
 }
 function compareSystem(n) {
   const { name, fields, extra } = systemGroups[n]
@@ -8913,8 +8934,7 @@ function compareSystem(n) {
           )
           .join('')
       : ''
-  panel('extra', name, table + cue(systemKey) + explanations, true)
-  S.system = n
+  return table + cue(systemKey) + explanations
 }
 const diuretics = ['loop', 'thz', 'amil', 'triam', 'spir', 'epl', 'aceta', 'overdiurese']
 const highRisk = ['gent', 'amik', 'tobra', 'vanc']
@@ -9510,7 +9530,13 @@ function stoneMeasurements(r, measurements = assess(r)) {
 }
 function system(n, snapshot) {
   if (S.reverse) return showCauseMap(S.stone)
-  if (S.mode === 'compare') return compareSystem(n)
+  const comparing = S.mode === 'compare'
+  const body = comparing ? compareSystem(n) : systemDetails(n, snapshot)
+  panel('extra', systemGroups[n].name, body, comparing || S.system !== n)
+  S.system = n
+  syncSystemButtons()
+}
+function systemDetails(n, snapshot) {
   snapshot ??= caseSnapshot()
   const {
     effects: { r },
@@ -9533,15 +9559,9 @@ function system(n, snapshot) {
           stoneMeasurements(r, measurements) +
           stoneGuide() +
           btn('stones', 'Find causes')
-  const { name, fields, extra } = systemGroups[n]
+  const { fields, extra } = systemGroups[n]
   const rows = [...Object.keys(fields), ...extra].filter((k) => s.readings.full[k])
-  panel(
-    'extra',
-    name,
-    labTable(Object.fromEntries(rows.map((k) => [k, s.readings.full[k]]))) + cue(systemKey) + h,
-    S.system !== n || $('#extra').hidden,
-  )
-  S.system = n
+  return labTable(Object.fromEntries(rows.map((k) => [k, s.readings.full[k]]))) + cue(systemKey) + h
 }
 
 // ── Nephron atlas, camera and cell diagrams ──
@@ -10829,7 +10849,7 @@ function drawer(kind) {
   d.hidden = !kind
   selectButton($('#rail'), kind)
   if (!kind) return
-  $('#extra').hidden = true
+  closeSystem()
   const sections = libraryKeys.map((key) => toggleButton(key, buttonLabel(key), key === kind)).join('')
   const filter =
     kind === 'diseases'
@@ -11458,8 +11478,8 @@ function restoreSession() {
 
 function select(id, focus = '', loc = '', intent = 'replace', site = '') {
   if (!Object.hasOwn(LESIONS, id)) return
-  const panelId = !$('#extra').hidden ? S.system : -1
-  $('#extra').hidden = true
+  const panelId = S.system
+  closeSystem()
   S.all = false
   drawer('')
   const lesion = LESIONS[id]
@@ -12807,7 +12827,7 @@ function updateCalc(rebuild = false) {
   const { risk } = snapshot
   foot(risk)
   renderHTML($('.view .marks'), marks(0, risk))
-  if (!$('#extra').hidden && S.system >= 0) system(S.system, snapshot)
+  if (S.system >= 0) system(S.system, snapshot)
 }
 
 // ── Side-by-side comparison ──
@@ -14693,7 +14713,7 @@ const actions = {
     drawer('')
     revealPanel($('#labs'), showLabs)
   },
-  system: (index) => system(Number(index)),
+  system: (index) => toggleSystem(Number(index)),
   reverse: (index) => reverse(Number(index)),
   newborn: () => {
     drawer('')
@@ -14782,7 +14802,7 @@ function handleClick(event) {
 function handleEscape(event) {
   if (event.key !== 'Escape' || $('#modal').open) return
   if (S.drawer) drawer('')
-  else if (!$('#extra').hidden) $('#extra').hidden = true
+  else if (S.system >= 0) closeSystem()
   else if (S.seg) fit()
 }
 function bindPanelDrag() {
@@ -14862,7 +14882,7 @@ function setAge(stage) {
     if (!Q.done && !Q.index && (Q.library || quietPhase(LESIONS[Q.id], S))) quiz()
     else question()
   }
-  if (!$('#extra').hidden && S.system >= 0) system(S.system, snapshot)
+  if (S.system >= 0) system(S.system, snapshot)
   if (S.drawer && $('#filter')?.value) list()
   refresh(snapshot)
 }
