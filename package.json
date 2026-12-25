@@ -1,0 +1,16 @@
+{
+  "name": "nephron-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline pediatric nephron simulator for teaching renal physiology",
+  "scripts": {
+    "lint": "node checks/lint.cjs nephron_simulator.html",
+    "test": "python3 checks/run.py nephron_simulator.html"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "16.5.0",
+    "playwright": "1.62.1"
+  }
+}
