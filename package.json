@@ -4,6 +4,7 @@
   "private": true,
   "description": "Offline pediatric nephron simulator for teaching renal physiology",
   "scripts": {
+    "deploy": "node scripts/publish-pages.cjs",
     "lint": "node checks/lint.cjs nephron_simulator.html",
     "test": "python3 checks/run.py nephron_simulator.html"
   },

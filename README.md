@@ -1,5 +1,7 @@
 # Pediatric nephron simulator
 
+[Open the simulator](https://acepace.net/nephron-simulator/)
+
 Explore how a transporter defect, medication or physiologic state changes blood and urine findings along the nephron. The simulator includes 288 teaching cases, a comparison mode, quizzes and 30 calculated indices.
 
 ## Run it offline
@@ -14,6 +16,12 @@ For a first walkthrough, open **Diseases**, select **Gitelman syndrome** and cho
 - In **Quiz**, practice identifying cases, diagram sites and indices.
 
 The examples are for education. The [source notes](nephron_sources.md) explain the model's assumptions, reference ranges and clinical limitations.
+
+## Publish an update
+
+GitHub Pages serves the root of the `gh-pages` branch. After pushing a tested change to `main`, run `npm run deploy` from a clone with push access. The command publishes the version on `origin/main` as `index.html` alongside an empty `.nojekyll`. Local edits stay on your machine. If the published file is already current, the command skips the push.
+
+GitHub rebuilds the public site on each push to `gh-pages`. You can follow the [deployment status](https://github.com/acepace/nephron-simulator/actions).
 
 ## Run the checks
 
